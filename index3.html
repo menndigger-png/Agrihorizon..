@@ -1,0 +1,295 @@
+<!-- FORMATIONS -->
+<section class="page" id="formations">
+
+  <h2>Centre de formations AgriHorizon</h2>
+
+  <p class="muted">
+    Des formations pour apprendre, pratiquer et développer
+    ses compétences agricoles.
+  </p>
+
+  <div class="card">
+    <label for="categoryFilter">Filtrer les formations</label>
+
+    <select id="categoryFilter" onchange="renderCourses()">
+      <option value="Tous">Toutes les activités</option>
+      <option value="Agriculture">Agriculture</option>
+      <option value="Élevage">Élevage</option>
+      <option value="Irrigation">Irrigation</option>
+      <option value="Agroalimentaire">Agroalimentaire</option>
+      <option value="Entrepreneuriat">Entrepreneuriat</option>
+    </select>
+  </div>
+
+  <div class="section grid" id="courseGrid"></div>
+
+  <div id="lessonArea"></div>
+
+</section>
+
+<!-- CONSEILS AGRICOLES -->
+<section class="page" id="conseils">
+
+  <h2>Conseils et accompagnement agricole</h2>
+
+  <p class="muted">
+    Des conseils pratiques pour les différentes activités
+    agricoles et rurales.
+  </p>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="icon">🌱</div>
+      <h3>Production végétale</h3>
+      <p>
+        Choisir des semences adaptées, préparer le sol,
+        organiser les semis et suivre les cultures.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💧</div>
+      <h3>Irrigation</h3>
+      <p>
+        Économiser l'eau, organiser l'arrosage et
+        entretenir les équipements.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🐄</div>
+      <h3>Élevage</h3>
+      <p>
+        Améliorer l'alimentation, l'hygiène, l'abreuvement
+        et le suivi sanitaire des animaux.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🥭</div>
+      <h3>Arboriculture</h3>
+      <p>
+        Installer un verger, entretenir les arbres fruitiers
+        et organiser les récoltes.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🥫</div>
+      <h3>Agroalimentaire</h3>
+      <p>
+        Transformer les produits agricoles, respecter
+        l'hygiène et améliorer la conservation.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📈</div>
+      <h3>Entrepreneuriat agricole</h3>
+      <p>
+        Calculer les coûts, gérer les dépenses,
+        organiser les ventes et développer son activité.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🌿</div>
+      <h3>Protection des cultures</h3>
+      <p>
+        Identifier les problèmes, prévenir les maladies
+        et adopter des méthodes de protection adaptées.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🌍</div>
+      <h3>Changement climatique</h3>
+      <p>
+        Protéger les sols, économiser l'eau et adapter
+        les pratiques aux conditions climatiques.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🤝</div>
+      <h3>Accompagnement rural</h3>
+      <p>
+        Encourager les échanges entre producteurs,
+        techniciens et organisations agricoles.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="section notice">
+    <strong>Notre engagement :</strong>
+    promouvoir des conseils accessibles, transparents
+    et adaptés aux réalités des producteurs.
+    Pour les questions vétérinaires ou phytosanitaires,
+    demander l'avis d'un professionnel qualifié.
+  </div>
+
+</section>
+
+<!-- TABLEAU DE BORD -->
+<section class="page" id="tableau">
+
+  <h2>Mon tableau de bord</h2>
+
+  <p class="muted" id="welcomeUser">
+    Bienvenue sur ton espace AgriHorizon.
+  </p>
+
+  <div class="stats">
+
+    <div class="card stat">
+      Modules terminés
+      <strong id="doneCount">0</strong>
+    </div>
+
+    <div class="card stat">
+      Quiz réussis
+      <strong id="quizCount">0</strong>
+    </div>
+
+    <div class="card stat">
+      Progression
+      <strong id="progressCount">0%</strong>
+    </div>
+
+    <div class="card stat">
+      Attestations
+      <strong id="certCount">0</strong>
+    </div>
+
+  </div>
+
+  <div class="section card">
+
+    <h3>Ma progression</h3>
+
+    <div class="progress">
+      <span id="progressBar"></span>
+    </div>
+
+    <p class="small muted" id="progressText">
+      Commence une formation pour suivre ta progression.
+    </p>
+
+    <button class="btn green"
+      onclick="showPage('formations')">
+      Continuer les formations
+    </button>
+
+    <button class="btn"
+      onclick="finalAssessment()">
+      Évaluation finale
+    </button>
+
+  </div>
+
+  <div class="section card">
+
+    <h3>Mes attestations</h3>
+
+    <div id="certList">
+      Aucune attestation pour le moment.
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ESPACE UTILISATEUR -->
+<section class="page" id="compte">
+
+  <h2>Mon espace utilisateur</h2>
+
+  <p class="muted">
+    Inscris-toi ou connecte-toi pour suivre ton parcours.
+  </p>
+
+  <div class="grid">
+
+    <div class="card">
+
+      <h3>Créer un compte</h3>
+
+      <form id="signupForm">
+
+        <label>Nom et prénom</label>
+        <input
+          id="signupName"
+          type="text"
+          placeholder="Ton nom complet"
+          required
+        >
+
+        <label>Adresse e-mail</label>
+        <input
+          id="signupEmail"
+          type="email"
+          placeholder="nom@exemple.com"
+          required
+        >
+
+        <label>Mot de passe</label>
+        <input
+          id="signupPass"
+          type="password"
+          minlength="6"
+          placeholder="6 caractères minimum"
+          required
+        >
+
+        <button class="btn" type="submit">
+          Créer mon compte
+        </button>
+
+      </form>
+
+    </div>
+
+    <div class="card">
+
+      <h3>Connexion</h3>
+
+      <form id="loginForm">
+
+        <label>Adresse e-mail</label>
+        <input
+          id="loginEmail"
+          type="email"
+          required
+        >
+
+        <label>Mot de passe</label>
+        <input
+          id="loginPass"
+          type="password"
+          required
+        >
+
+        <button class="btn green" type="submit">
+          Se connecter
+        </button>
+
+      </form>
+
+      <button class="btn light" onclick="logout()">
+        Se déconnecter
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="section notice">
+    Cette version de démonstration conserve les comptes
+    sur le navigateur de l'appareil. Elle ne possède pas
+    encore de serveur sécurisé ni de synchronisation
+    entre plusieurs téléphones.
+  </div>
+
+        </section>
