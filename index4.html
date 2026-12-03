@@ -1,0 +1,394 @@
+<script>
+
+// ================================
+// DONNÉES DES 14 RÉGIONS
+// ================================
+
+const regions = [
+  {name:"Dakar",lat:14.7167,lon:-17.4677},
+  {name:"Diourbel",lat:14.65,lon:-16.23},
+  {name:"Fatick",lat:14.34,lon:-16.41},
+  {name:"Kaffrine",lat:14.1,lon:-15.55},
+  {name:"Kaolack",lat:14.15,lon:-16.07},
+  {name:"Kédougou",lat:12.56,lon:-12.18},
+  {name:"Kolda",lat:12.89,lon:-14.95},
+  {name:"Louga",lat:15.62,lon:-16.22},
+  {name:"Matam",lat:15.66,lon:-13.26},
+  {name:"Saint-Louis",lat:16.03,lon:-16.5},
+  {name:"Sédhiou",lat:12.71,lon:-15.56},
+  {name:"Tambacounda",lat:13.77,lon:-13.67},
+  {name:"Thiès",lat:14.79,lon:-16.93},
+  {name:"Ziguinchor",lat:12.58,lon:-16.27}
+];
+
+// ================================
+// DONNÉES UTILISATEUR
+// ================================
+
+let state = JSON.parse(
+  localStorage.getItem("agriState") ||
+  '{"user":null,"done":[],"passed":[],"certs":[]}'
+);
+
+function save() {
+  localStorage.setItem("agriState", JSON.stringify(state));
+  renderDashboard();
+}
+
+function toast(message) {
+  let box = document.getElementById("toast");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "toast";
+    box.style.cssText =
+      "position:fixed;bottom:20px;left:5%;width:90%;"+
+      "background:#123b2b;color:white;padding:14px;"+
+      "border-radius:10px;text-align:center;z-index:9999";
+    document.body.appendChild(box);
+  }
+
+  box.textContent = message;
+  box.style.display = "block";
+
+  setTimeout(() => {
+    box.style.display = "none";
+  }, 3000);
+}
+
+// ================================
+// NAVIGATION
+// ================================
+
+function showPage(id) {
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const target = document.getElementById(id);
+
+  if (target) {
+    target.classList.add("active");
+  }
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === id
+    );
+  });
+
+  if (id === "tableau") {
+    renderDashboard();
+  }
+
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+// ================================
+// HORLOGE GMT / DATE
+// ================================
+
+function updateClock() {
+
+  const now = new Date();
+
+  const date = now.toLocaleDateString("fr-FR", {
+    timeZone:"Africa/Dakar",
+    weekday:"long",
+    year:"numeric",
+    month:"long",
+    day:"numeric"
+  });
+
+  const time = now.toLocaleTimeString("fr-FR", {
+    timeZone:"Africa/Dakar",
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit"
+  });
+
+  const clock = document.getElementById("clock");
+
+  if (clock) {
+    clock.textContent = date + " • " + time + " GMT";
+  }
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+// ================================
+// MÉTÉO DES 14 RÉGIONS
+// ================================
+
+const regionSelect = document.getElementById("regionSelect");
+
+regionSelect.innerHTML = regions.map(region =>
+  `<option value="${region.name}">${region.name}</option>`
+).join("");
+
+document.getElementById("regionCards").innerHTML =
+  regions.map(region => `
+    <div class="weather-item">
+      <strong>${region.name}</strong>
+      <span class="temp"
+      id="temp-${regions.indexOf(region)}">-- °C</span>
+    </div>
+  `).join("");
+
+async function loadWeather() {
+
+  const region = regions.find(
+    r => r.name === regionSelect.value
+  );
+
+  const result = document.getElementById("weatherResult");
+
+  result.innerHTML = "Chargement de la météo...";
+
+  try {
+
+    const url =
+      "https://api.open-meteo.com/v1/forecast?" +
+      "latitude=" + region.lat +
+      "&longitude=" + region.lon +
+      "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation" +
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Africa%2FDakar";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Erreur météo");
+    }
+
+    const data = await response.json();
+
+    const current = data.current;
+    const daily = data.daily;
+
+    result.innerHTML = `
+      <div class="grid section">
+
+        <div class="card">
+          <p>Température actuelle</p>
+          <div class="temp">
+            ${Math.round(current.temperature_2m)} °C
+          </div>
+        </div>
+
+        <div class="card">
+          <p>Humidité</p>
+          <div class="temp">
+            ${current.relative_humidity_2m} %
+          </div>
+        </div>
+
+        <div class="card">
+          <p>Vent</p>
+          <div class="temp">
+            ${Math.round(current.wind_speed_10m)} km/h
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card section">
+        <h3>Prévisions du jour : ${region.name}</h3>
+
+        <p>
+          Température minimale :
+          ${Math.round(daily.temperature_2m_min[0])} °C
+        </p>
+
+        <p>
+          Température maximale :
+          ${Math.round(daily.temperature_2m_max[0])} °C
+        </p>
+
+        <p>
+          Probabilité de pluie :
+          ${daily.precipitation_probability_max[0] ?? "Non disponible"} %
+        </p>
+      </div>
+    `;
+
+    const index = regions.indexOf(region);
+
+    document.getElementById("temp-" + index).textContent =
+      Math.round(current.temperature_2m) + " °C";
+
+  } catch (error) {
+
+    result.innerHTML = `
+      <div class="notice">
+        La météo ne peut pas être chargée.
+        Vérifie ta connexion Internet et réessaie.
+      </div>
+    `;
+
+  }
+}
+
+// ================================
+// FORMATIONS ET LEÇONS
+// ================================
+
+const courses = [
+
+{
+id:1,
+cat:"Agriculture",
+title:"Introduction à l'agriculture",
+level:"Débutant",
+desc:"Découvrir les bases de la production agricole.",
+theory:"L'agriculture est une activité fondamentale pour l'alimentation, l'emploi et le développement des territoires. Elle comprend la préparation des sols, le choix des semences, le semis, l'entretien des cultures et la récolte. Une bonne production dépend du climat, de la qualité du sol, de la disponibilité de l'eau et des connaissances du producteur. Avant de commencer une campagne, il est important d'observer sa parcelle et de planifier les opérations.",
+practice:[
+"Observer la parcelle et identifier les caractéristiques du sol.",
+"Choisir une culture adaptée à la région et à la saison.",
+"Préparer un calendrier de semis et de récolte.",
+"Noter les dépenses et les observations de terrain."
+],
+q:"Que faut-il faire avant de commencer une culture ?",
+opts:["Observer le terrain","Récolter immédiatement","Ignorer la saison"],
+correct:0
+},
+
+{
+id:2,
+cat:"Agriculture",
+title:"Production maraîchère",
+level:"Débutant",
+desc:"Apprendre à produire des légumes.",
+theory:"Le maraîchage concerne la production de légumes comme la tomate, l'oignon, le piment, la laitue et le chou. Il demande une bonne préparation du terrain, des semences de qualité, une gestion de l'eau et un suivi régulier des plantes. La pépinière permet de préparer certains plants avant leur installation définitive. La rotation des cultures contribue à préserver la fertilité du sol.",
+practice:[
+"Préparer une planche de culture.",
+"Choisir des semences adaptées à la saison.",
+"Réaliser une pépinière lorsque la culture le nécessite.",
+"Observer les plants et noter leur évolution."
+],
+q:"À quoi sert une pépinière ?",
+opts:["Préparer les jeunes plants","Stocker les récoltes","Sécher les graines"],
+correct:0
+},
+
+{
+id:3,
+cat:"Élevage",
+title:"Initiation à l'élevage",
+level:"Débutant",
+desc:"Découvrir les principes de l'élevage.",
+theory:"L'élevage contribue à l'alimentation et aux revenus des familles. Il peut concerner les bovins, les ovins, les caprins, la volaille et d'autres espèces. La réussite dépend de l'alimentation, de l'eau propre, de l'hygiène, de l'habitat et de la prévention sanitaire. L'éleveur doit observer ses animaux chaque jour et demander l'avis d'un professionnel en cas de maladie.",
+practice:[
+"Nettoyer les abreuvoirs et les mangeoires.",
+"Prévoir une alimentation adaptée à l'espèce.",
+"Observer le comportement des animaux.",
+"Tenir un registre des soins et des vaccinations."
+],
+q:"Quel élément est essentiel à la santé des animaux ?",
+opts:["Eau propre et alimentation adaptée","Manque d'eau","Abri insalubre"],
+correct:0
+},
+
+{
+id:4,
+cat:"Irrigation",
+title:"Techniques d'irrigation",
+level:"Débutant",
+desc:"Apprendre à gérer l'eau dans les cultures.",
+theory:"L'irrigation permet d'apporter de l'eau aux cultures lorsque les pluies sont insuffisantes. Les méthodes comprennent l'arrosage manuel, le goutte-à-goutte et l'aspersion. Le choix dépend de la culture, du terrain, des moyens financiers et de la disponibilité en eau. Une bonne gestion évite le gaspillage et les excès d'eau qui peuvent nuire aux racines.",
+practice:[
+"Vérifier l'humidité du sol avant l'arrosage.",
+"Contrôler les tuyaux et les raccords.",
+"Arroser aux heures moins chaudes.",
+"Comparer les besoins en eau des différentes cultures."
+],
+q:"Quel est l'objectif d'une irrigation raisonnée ?",
+opts:["Gaspiller l'eau","Apporter l'eau selon les besoins","Inonder les parcelles"],
+correct:1
+},
+
+{
+id:5,
+cat:"Agriculture",
+title:"Arboriculture fruitière",
+level:"Intermédiaire",
+desc:"Installer et entretenir un verger.",
+theory:"L'arboriculture fruitière concerne la production de mangues, agrumes, papayes, goyaves et autres fruits. La réussite d'un verger dépend du choix des variétés, de la qualité des plants, de la préparation du terrain et de la disponibilité en eau. Les arbres ont besoin d'un suivi régulier, d'une taille adaptée et d'une protection contre les animaux et les maladies.",
+practice:[
+"Choisir des plants sains et adaptés à la zone.",
+"Étudier les besoins en eau du verger.",
+"Respecter les distances de plantation recommandées.",
+"Organiser un calendrier d'entretien."
+],
+q:"Que faut-il vérifier avant de planter un arbre fruitier ?",
+opts:["L'adaptation de la variété au milieu","Uniquement la couleur du pot","Le nombre de feuilles seulement"],
+correct:0
+},
+
+{
+id:6,
+cat:"Agroalimentaire",
+title:"Transformation agroalimentaire",
+level:"Débutant",
+desc:"Transformer et conserver les produits agricoles.",
+theory:"La transformation agroalimentaire permet de valoriser les produits agricoles et de réduire certaines pertes après récolte. Elle peut concerner les céréales, les fruits, les légumes, le lait et d'autres produits. L'hygiène est indispensable à chaque étape : nettoyage, préparation, transformation, conditionnement et stockage. Les règles sanitaires locales doivent toujours être respectées.",
+practice:[
+"Nettoyer les surfaces et les ustensiles.",
+"Trier les matières premières.",
+"Utiliser des emballages propres et adaptés.",
+"Indiquer le nom et la date de fabrication du produit."
+],
+q:"Pourquoi respecter les règles d'hygiène ?",
+opts:["Réduire les risques de contamination","Changer la couleur des produits","Augmenter la poussière"],
+correct:0
+},
+
+{
+id:7,
+cat:"Entrepreneuriat",
+title:"Entrepreneuriat agricole",
+level:"Intermédiaire",
+desc:"Créer et gérer une petite activité agricole.",
+theory:"L'entrepreneuriat agricole consiste à transformer une idée en activité économique viable. Il faut connaître les besoins des clients, les coûts de production, les prix du marché et les possibilités de commercialisation. Un budget permet d'anticiper les dépenses. Le suivi des recettes, des stocks et des ventes aide à prendre de meilleures décisions.",
+practice:[
+"Identifier un besoin réel sur le marché local.",
+"Établir la liste des dépenses nécessaires.",
+"Calculer le coût de revient d'un produit.",
+"Tenir un cahier de recettes et de dépenses."
+],
+q:"Pourquoi tenir un cahier de gestion ?",
+opts:["Suivre les dépenses et les recettes","Oublier les ventes","Éviter toute planification"],
+correct:0
+},
+
+{
+id:8,
+cat:"Agriculture",
+title:"Compostage et fertilité du sol",
+level:"Intermédiaire",
+desc:"Valoriser la matière organique.",
+theory:"Le compostage transforme certaines matières organiques en amendement utile pour le sol. Un compost bien préparé contribue à améliorer la structure du sol et sa capacité à retenir l'eau. Il faut choisir des matières adaptées, contrôler l'humidité et laisser le processus de décomposition se dérouler correctement. Le compost mûr s'utilise selon les besoins des cultures.",
+practice:[
+"Rassembler les matières organiques adaptées.",
+"Installer un espace de compostage.",
+"Surveiller l'humidité et aérer le tas.",
+"Attendre la maturation avant utilisation."
+],
+q:"Quel est l'intérêt du compost mûr ?",
+opts:["Apporter de la matière organique","Remplacer toute l'eau","Empêcher toute croissance"],
+correct:0
+}
+
+];
+
+// Fin de la partie 3
+  </script>
