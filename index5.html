@@ -1,0 +1,375 @@
+<script>
+// ===============================
+// AGRIHORIZON — PARTIE 4/4
+// Formations, quiz, comptes,
+// tableau de bord et attestations
+// ===============================
+
+function renderCourses() {
+  const grid = document.getElementById("courseGrid");
+  if (!grid) return;
+
+  const filter = document.getElementById("courseFilter")?.value || "all";
+
+  grid.innerHTML = courses
+    .filter(c => filter === "all" || c.category === filter)
+    .map(c => `
+      <article class="card">
+        <h3>${c.title}</h3>
+        <p>${c.category}</p>
+        <p>${c.theory.substring(0, 120)}...</p>
+        <button onclick="openCourse('${c.id}')">Commencer la leçon</button>
+        ${state.done.includes(c.id)
+          ? '<span class="pill">Leçon terminée</span>'
+          : ""}
+      </article>
+    `).join("");
+}
+
+function openCourse(id) {
+  const course = courses.find(c => c.id === id);
+  const area = document.getElementById("lessonArea");
+
+  if (!course || !area) return;
+
+  area.innerHTML = `
+    <div class="card">
+      <h2>${course.title}</h2>
+      <h3>Partie théorique</h3>
+      <p>${course.theory}</p>
+
+      <h3>Partie pratique</h3>
+      <ol>
+        ${course.practice.map(step => `<li>${step}</li>`).join("")}
+      </ol>
+
+      <h3>Quiz de compréhension</h3>
+      <p>${course.question}</p>
+
+      ${course.options.map((option, index) => `
+        <label class="option">
+          <input type="radio" name="answer" value="${index}">
+          ${option}
+        </label><br>
+      `).join("")}
+
+      <button onclick="gradeQuiz('${course.id}')">
+        Valider ma réponse
+      </button>
+      <p id="quizFeedback"></p>
+    </div>
+  `;
+
+  area.scrollIntoView({ behavior: "smooth" });
+}
+
+function gradeQuiz(id) {
+  const course = courses.find(c => c.id === id);
+  const selected = document.querySelector('input[name="answer"]:checked');
+  const feedback = document.getElementById("quizFeedback");
+
+  if (!selected) {
+    feedback.textContent = "Choisis une réponse avant de valider.";
+    return;
+  }
+
+  if (Number(selected.value) === course.correct) {
+    feedback.textContent = "Bonne réponse ! Bravo.";
+    if (!state.passed.includes(id)) state.passed.push(id);
+    if (!state.done.includes(id)) state.done.push(id);
+  } else {
+    feedback.textContent = "Ce n'est pas la bonne réponse. Relis la leçon et réessaie.";
+  }
+
+  saveState();
+  renderCourses();
+  renderDashboard();
+}
+
+function saveState() {
+  localStorage.setItem("agriState", JSON.stringify(state));
+}
+
+function renderDashboard() {
+  const done = state.done.length;
+  const total = courses.length;
+  const percent = Math.round((done / total) * 100);
+
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  setText("doneCount", done);
+  setText("quizCount", state.passed.length);
+  setText("progressCount", percent + "%");
+  setText("progressText", done + " formation(s) terminée(s) sur " + total);
+  setText("certCount", state.certs.length);
+
+  const bar = document.getElementById("progressBar");
+  if (bar) bar.style.width = percent + "%";
+
+  setText(
+    "welcomeUser",
+    state.user ? "Bienvenue, " + state.user.name : "Bienvenue sur AgriHorizon"
+  );
+
+  const accountButton = document.querySelector('button[data-page="compte"]');
+  if (accountButton) {
+    accountButton.textContent = state.user ? "Mon compte" : "Connexion";
+  }
+
+  const certList = document.getElementById("certList");
+  if (certList) {
+    certList.innerHTML = state.certs.length
+      ? state.certs.map((cert, index) => `
+          <div class="card">
+            <strong>${cert.title}</strong>
+            <p>${cert.date}</p>
+            <button onclick="printCert(${index})">Voir l'attestation</button>
+          </div>
+        `).join("")
+      : "<p>Aucune attestation pour le moment.</p>";
+  }
+}
+
+// CRÉATION DE COMPTE
+const signupForm = document.getElementById("signupForm");
+
+if (signupForm) {
+  signupForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("signupName")?.value.trim();
+    const email = document.getElementById("signupEmail")?.value.trim().toLowerCase();
+    const password = document.getElementById("signupPassword")?.value;
+
+    if (!name || !email || !password) {
+      alert("Remplis tous les champs.");
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem("agriUsers") || "[]");
+
+    if (users.some(user => user.email === email)) {
+      alert("Cette adresse e-mail possède déjà un compte.");
+      return;
+    }
+
+    users.push({ name, email, password });
+    localStorage.setItem("agriUsers", JSON.stringify(users));
+
+    state.user = { name, email };
+    saveState();
+
+    alert("Compte créé avec succès !");
+    signupForm.reset();
+    renderDashboard();
+  });
+}
+
+// CONNEXION
+const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+  loginForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail")?.value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword")?.value;
+
+    const users = JSON.parse(localStorage.getItem("agriUsers") || "[]");
+    const user = users.find(u => u.email === email && u.password === password);
+
+    if (!user) {
+      alert("Adresse e-mail ou mot de passe incorrect.");
+      return;
+    }
+
+    state.user = { name: user.name, email: user.email };
+    saveState();
+
+    alert("Connexion réussie. Bienvenue sur AgriHorizon !");
+    loginForm.reset();
+    renderDashboard();
+  });
+}
+
+function logout() {
+  state.user = null;
+  saveState();
+  renderDashboard();
+  alert("Tu es déconnecté.");
+}
+
+// ÉVALUATION FINALE
+function finalAssessment() {
+  if (state.done.length < courses.length) {
+    alert("Termine d'abord toutes les formations avant l'évaluation finale.");
+    return;
+  }
+
+  const area = document.getElementById("lessonArea");
+  if (!area) return;
+
+  const questions = courses.map((course, index) => ({
+    question: course.question,
+    options: course.options,
+    correct: course.correct,
+    id: course.id
+  }));
+
+  area.innerHTML = `
+    <div class="card">
+      <h2>Évaluation finale AgriHorizon</h2>
+      <p>Réponds aux ${questions.length} questions. Il faut obtenir au moins 70 %.</p>
+
+      <form id="finalForm">
+        ${questions.map((q, index) => `
+          <div class="question">
+            <h3>${index + 1}. ${q.question}</h3>
+            ${q.options.map((option, optionIndex) => `
+              <label>
+                <input type="radio" name="final${index}" value="${optionIndex}" required>
+                ${option}
+              </label><br>
+            `).join("")}
+          </div>
+        `).join("")}
+
+        <button type="submit">Envoyer mon évaluation</button>
+      </form>
+      <p id="finalResult"></p>
+    </div>
+  `;
+
+  document.getElementById("finalForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let score = 0;
+
+    questions.forEach((q, index) => {
+      const answer = document.querySelector(`input[name="final${index}"]:checked`);
+      if (answer && Number(answer.value) === q.correct) score++;
+    });
+
+    const percent = Math.round((score / questions.length) * 100);
+    const result = document.getElementById("finalResult");
+
+    if (percent >= 70) {
+      result.textContent = `Félicitations ! Tu as obtenu ${percent} %. Ton attestation est disponible dans ton tableau de bord.`;
+
+      const title = "Formation générale en agriculture";
+      if (!state.certs.some(c => c.title === title)) {
+        state.certs.push({
+          title,
+          date: new Date().toLocaleDateString("fr-FR"),
+          score: percent
+        });
+      }
+
+      saveState();
+      renderDashboard();
+    } else {
+      result.textContent = `Tu as obtenu ${percent} %. Il faut au moins 70 %. Révise les leçons et réessaie.`;
+    }
+  });
+
+  area.scrollIntoView({ behavior: "smooth" });
+}
+
+// ATTESTATION PÉDAGOGIQUE
+function printCert(index) {
+  const cert = state.certs[index];
+  if (!cert) return;
+
+  const name = state.user?.name || "Participant";
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Autorise les fenêtres pop-up pour afficher l'attestation.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>Attestation AgriHorizon</title>
+      <style>
+        body {
+          font-family: Georgia, serif;
+          text-align: center;
+          padding: 45px;
+          color: #183b2b;
+        }
+        .certificate {
+          border: 8px double #b28a35;
+          padding: 45px;
+          min-height: 450px;
+        }
+        h1 { font-size: 36px; }
+        h2 { color: #a47b25; }
+        p { font-size: 18px; line-height: 1.7; }
+        button { padding: 12px 22px; margin-top: 25px; }
+        @media print { button { display: none; } }
+      </style>
+    </head>
+    <body>
+      <div class="certificate">
+        <h1>AgriHorizon</h1>
+        <h2>Attestation de participation pédagogique</h2>
+        <p>Cette attestation est remise à</p>
+        <h2>${name}</h2>
+        <p>Pour avoir réussi le parcours :</p>
+        <h2>${cert.title}</h2>
+        <p>Résultat : ${cert.score || 0} %</p>
+        <p>Date : ${cert.date}</p>
+        <p>Apprendre, cultiver, entreprendre et réussir ensemble.</p>
+        <p><small>Document pédagogique délivré par la plateforme AgriHorizon. Il ne constitue pas un diplôme officiel ni une certification reconnue par l'État.</small></p>
+      </div>
+      <button onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+// HORLOGE GMT
+if (!document.getElementById("clock")) {
+  const heading = document.querySelector("#meteo h2");
+  if (heading) {
+    const clock = document.createElement("div");
+    clock.id = "clock";
+    clock.className = "pill";
+    heading.insertAdjacentElement("afterend", clock);
+  }
+}
+
+// INITIALISATION
+renderCourses();
+renderDashboard();
+
+if (typeof loadWeather === "function") {
+  loadWeather();
+}
+
+if (typeof updateClock === "function") {
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+// FIN DE LA PARTIE 4
+</script>
+
+</main>
+
+<footer>
+  <p>© AgriHorizon — Apprendre, cultiver, entreprendre et réussir ensemble.</p>
+  <p>Une initiative pédagogique tournée vers l'agriculture du Sénégal et de l'Afrique.</p>
+</footer>
+
+</body>
+</html>
