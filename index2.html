@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b2b">
+<title>AgriHorizon — Afrique et Sénégal</title>
+
+<style>
+:root {
+  --vert:#123b2b;
+  --vert2:#1d6245;
+  --or:#d9ad52;
+  --fond:#f6f4ec;
+  --blanc:#fff;
+  --texte:#1c2922;
+  --gris:#66736b;
+  --ligne:#e4e8e1;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--fond);
+  color:var(--texte);
+  line-height:1.6;
+}
+
+header {
+  background:var(--vert);
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.logo {
+  font-size:25px;
+  font-weight:bold;
+}
+
+.logo span { color:var(--or); }
+
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+nav button {
+  background:transparent;
+  border:0;
+  color:white;
+  padding:10px;
+  cursor:pointer;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+nav button:hover,
+nav button.active {
+  background:#ffffff25;
+}
+
+main {
+  max-width:1150px;
+  margin:auto;
+  padding:22px 15px 50px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.hero {
+  background:linear-gradient(120deg,#123b2b,#26724d);
+  color:white;
+  padding:35px 25px;
+  border-radius:18px;
+}
+
+.hero h1 {
+  font-size:clamp(28px,5vw,45px);
+  line-height:1.2;
+}
+
+.hero p { color:#e6efe8; }
+
+.hero .slogan {
+  color:var(--or);
+  font-weight:bold;
+}
+
+.btn {
+  background:var(--or);
+  color:#1b2d22;
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px 3px 5px 0;
+}
+
+.btn.green {
+  background:var(--vert2);
+  color:white;
+}
+
+.btn.light {
+  background:#e8eee8;
+  color:var(--vert);
+}
+
+.section { margin-top:28px; }
+
+h2 { color:var(--vert); }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--ligne);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 4px 15px #00000008;
+}
+
+.card h3 { color:var(--vert); }
+
+.card p { color:var(--gris); }
+
+.icon { font-size:28px; }
+
+input, select, textarea {
+  width:100%;
+  padding:12px;
+  margin:6px 0 13px;
+  border:1px solid #ccd5cc;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
+}
+
+label {
+  font-weight:bold;
+  font-size:14px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+.stat strong {
+  display:block;
+  font-size:28px;
+  color:var(--vert);
+}
+
+.pill {
+  display:inline-block;
+  background:#e9f2eb;
+  color:#245b3d;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.progress {
+  height:9px;
+  background:#e8ece7;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress span {
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--vert2);
+}
+
+.weather-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.weather-item {
+  background:white;
+  border:1px solid var(--ligne);
+  border-radius:10px;
+  padding:12px;
+}
+
+.weather-item strong {
+  display:block;
+  color:var(--vert);
+}
+
+.temp {
+  font-size:22px;
+  font-weight:bold;
+  color:var(--vert);
+}
+
+.notice {
+  background:#fff8e8;
+  border-left:4px solid var(--or);
+  padding:13px;
+  border-radius:7px;
+}
+
+.muted { color:var(--gris); }
+.small { font-size:13px; }
+
+.hidden { display:none !important; }
+
+.lesson {
+  background:white;
+  border:1px solid var(--ligne);
+  border-radius:14px;
+  padding:20px;
+  margin-top:18px;
+}
+
+.question {
+  background:#f7f8f5;
+  padding:14px;
+  border-radius:10px;
+  margin:12px 0;
+}
+
+.question label {
+  display:block;
+  font-weight:normal;
+  margin:8px 0;
+}
+
+.question input {
+  width:auto;
+  margin-right:8px;
+}
+
+footer {
+  background:var(--vert);
+  color:white;
+  text-align:center;
+  padding:25px 12px;
+  margin-top:35px;
+}
+
+@media(max-width:800px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+  .weather-grid { grid-template-columns:repeat(2,1fr); }
+  .stats { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:520px) {
+  .grid { grid-template-columns:1fr; }
+  nav button { font-size:12px; padding:8px; }
+  header { position:static; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🌱 Agri<span>Horizon</span></div>
+
+  <nav>
+    <button class="active" data-page="accueil">Accueil</button>
+    <button data-page="meteo">Météo</button>
+    <button data-page="formations">Formations</button>
+    <button data-page="conseils">Conseils</button>
+    <button data-page="tableau">Tableau de bord</button>
+    <button data-page="compte">Connexion</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+<section class="page active" id="accueil">
+
+  <div class="hero">
+    <div class="slogan">DU SÉNÉGAL À TOUTE L'AFRIQUE</div>
+
+    <h1>Apprendre, cultiver et construire l'avenir.</h1>
+
+    <p>
+      AgriHorizon est une plateforme d'apprentissage et
+      d'accompagnement destinée aux agriculteurs, éleveurs,
+      jeunes, entrepreneurs et communautés rurales.
+    </p>
+
+    <p>
+      Des formations théoriques et pratiques, des conseils
+      agricoles, des informations météo et des outils pour
+      développer les activités rurales.
+    </p>
+
+    <button class="btn" onclick="showPage('formations')">
+      Découvrir les formations
+    </button>
+
+    <button class="btn green" onclick="showPage('compte')">
+      Créer mon compte
+    </button>
+  </div>
+
+  <div class="section">
+    <h2>Notre mission</h2>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">📚</div>
+        <h3>Apprendre</h3>
+        <p>
+          Accéder à des cours agricoles théoriques et pratiques
+          pour renforcer ses compétences.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="icon">🌦️</div>
+        <h3>Anticiper</h3>
+        <p>
+          Consulter la météo des 14 régions du Sénégal et
+          mieux planifier les activités.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="icon">🤝</div>
+        <h3>Progresser ensemble</h3>
+        <p>
+          Encourager l'accès équitable au savoir et
+          l'accompagnement des acteurs ruraux.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section card">
+    <h2>Une plateforme pour tous</h2>
+    <p>
+      AgriHorizon commence au Sénégal avec l'ambition de
+      s'étendre progressivement à toute l'Afrique.
+      Les contenus doivent tenir compte des réalités locales,
+      des ressources disponibles et des conditions climatiques.
+    </p>
+    <span class="pill">Accès Freemium</span>
+    <span class="pill">Apprentissage accessible</span>
+    <span class="pill">Agriculture durable</span>
+  </div>
+
+</section>
+
+<!-- METEO -->
+<section class="page" id="meteo">
+
+  <h2>Météo des 14 régions du Sénégal</h2>
+
+  <p class="muted">
+    Température, humidité, vent et prévisions.
+  </p>
+
+  <div class="card">
+    <label for="regionSelect">Choisir une région</label>
+
+    <select id="regionSelect"></select>
+
+    <button class="btn green" onclick="loadWeather()">
+      Actualiser la météo
+    </button>
+
+    <div id="weatherResult">
+      Sélectionne une région pour afficher la météo.
+    </div>
+
+    <p class="small muted">
+      Les données météo nécessitent une connexion Internet.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>Les 14 régions</h2>
+    <div class="weather-grid" id="regionCards"></div>
+  </div>
+
+  </section>
